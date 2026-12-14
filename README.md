@@ -1,111 +1,136 @@
 # BackendSpotify
 
-BackendSpotify is a Node.js authentication API built with Express and MongoDB. It supports user registration and login, password hashing, JWT-based authentication, and HTTP cookies.
+BackendSpotify is a full-stack music upload application with an Express and MongoDB API and a React/Vite frontend.
 
-## Features
+Users can register and log in with cookie-based JWT authentication. Artists can upload music files to ImageKit and create albums; standard users can browse music and albums.
 
-- Register new users
-- Log in existing users
-- Hash passwords with bcrypt
-- Generate JWT authentication tokens
-- Store JWT tokens in cookies
-- Use MongoDB through Mongoose
-- Support `user` and `artist` roles
+## Tech stack
 
-## Tech Stack
+- Frontend: React 19, React Router, Axios, Vite
+- Backend: Node.js, Express 5
+- Database: MongoDB with Mongoose
+- Authentication: JSON Web Tokens and HTTP cookies
+- File storage: ImageKit
+- Passwords: bcrypt
 
-- Node.js
-- Express
-- MongoDB
-- Mongoose
-- bcrypt
-- JSON Web Tokens (jsonwebtoken)
-- cookie-parser
-- dotenv
-
-## Project Structure
+## Project structure
 
 ```text
 BackendSpotify/
-├── server.js
-├── package.json
-└── src/
-    ├── app.js
-    ├── controllers/
-    │   └── auth.controller.js
-    ├── db/
-    │   └── db.js
-    ├── models/
-    │   └── user.model.js
-    └── routes/
-        └── auth.routes.js
+├── backend/
+│   ├── server.js
+│   ├── package.json
+│   └── src/
+│       ├── app.js
+│       ├── controllers/
+│       ├── db/
+│       ├── middlewares/
+│       ├── models/
+│       ├── routes/
+│       └── services/
+└── frontend/
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx
+        └── pages/
 ```
 
 ## Prerequisites
 
-- Node.js
+- Node.js 18 or newer
 - npm
-- MongoDB, either local or hosted
+- MongoDB, local or hosted
+- An ImageKit account for music uploads
 
-## Installation
+## Environment variables
 
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-cd BackendSpotify
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Create a `.env` file in the project root:
+Create `backend/.env` with:
 
 ```env
 MONGO_URI=mongodb://127.0.0.1:27017/backend_spotify
 JWT_SECRET=replace_with_a_long_random_secret
+IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key
 ```
 
-For MongoDB Atlas, set `MONGO_URI` to the connection string provided by your cluster.
+For MongoDB Atlas, replace `MONGO_URI` with your Atlas connection string.
 
-## Running the Server
+| Variable | Description |
+| --- | --- |
+| `MONGO_URI` | MongoDB connection string used by Mongoose |
+| `JWT_SECRET` | Secret used to sign and verify JWT cookies |
+| `IMAGEKIT_PRIVATE_KEY` | ImageKit private key used for music uploads |
 
-Start the application with:
+Keep secrets out of source control.
+
+## Installation
+
+Install backend dependencies:
 
 ```bash
+cd backend
+npm install
+```
+
+Install frontend dependencies:
+
+```bash
+cd ../frontend
+npm install
+```
+
+## Running the application
+
+Start MongoDB, then run the API:
+
+```bash
+cd backend
 node server.js
 ```
 
-The server runs at:
+The API runs at `http://localhost:3000`.
 
-```text
-http://localhost:3000
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+npm run dev
 ```
 
-## API Endpoints
+The Vite development server runs at `http://localhost:5173`.
 
-### Register a User
+## Frontend routes
 
-```http
-POST /api/auth/register
-Content-Type: application/json
-```
+| Route | Page |
+| --- | --- |
+| `/` | Welcome page |
+| `/register` | User or artist registration |
+| `/login` | Login |
+| `/uploadMusic` | Artist music upload form |
 
-Request body:
+## API endpoints
 
-```json
-{
-  "username": "musiclover",
-  "email": "musiclover@example.com",
-  "password": "strong-password",
-  "role": "user"
-}
-```
+### Authentication
 
-Example:
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Public | Register a user or artist |
+| POST | `/api/auth/login` | Public | Log in and set the JWT cookie |
+| POST | `/api/auth/logout` | Public | Clear the JWT cookie |
+
+### Music
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| POST | `/api/music/upload` | Artist | Upload a music file |
+| POST | `/api/music/album` | Artist | Create an album |
+| GET | `/api/music` | User | Get music |
+| GET | `/api/music/albums` | User | Get albums |
+| GET | `/api/music/albums/:albumId` | User | Get an album and its music |
+
+All protected endpoints use the `token` cookie issued during login or registration.
+
+### Register example
 
 ```bash
 curl -X POST http://localhost:3000/api/auth/register \
@@ -114,41 +139,9 @@ curl -X POST http://localhost:3000/api/auth/register \
   -c cookies.txt
 ```
 
-The `role` field is optional and defaults to `user`. Valid roles are `user` and `artist`.
+Valid roles are `user` and `artist`. The role defaults to `user`.
 
-Successful response:
-
-```json
-{
-  "message": "User registered successfully",
-  "user": {
-    "id": "<mongo-user-id>",
-    "username": "musiclover",
-    "email": "musiclover@example.com",
-    "role": "user"
-  }
-}
-```
-
-### Log In
-
-```http
-POST /api/auth/login
-Content-Type: application/json
-```
-
-You can identify a user with either `username` or `email`.
-
-Request body:
-
-```json
-{
-  "username": "musiclover",
-  "password": "strong-password"
-}
-```
-
-Example:
+### Login example
 
 ```bash
 curl -X POST http://localhost:3000/api/auth/login \
@@ -157,32 +150,38 @@ curl -X POST http://localhost:3000/api/auth/login \
   -c cookies.txt
 ```
 
-Successful response:
+Login accepts `username`, `email`, or both in the request body. Successful authentication sets the `token` cookie.
 
-```json
-{
-  "message": "User logged in successfully",
-  "user": {
-    "id": "<mongo-user-id>",
-    "username": "musiclover",
-    "email": "musiclover@example.com",
-    "role": "user"
-  }
-}
+### Upload example
+
+```bash
+curl -X POST http://localhost:3000/api/music/upload \
+  -b cookies.txt \
+  -F "title=Sample Track" \
+  -F "music=@/path/to/sample.mp3"
 ```
 
-The API returns a JWT in the `token` cookie after successful registration or login.
+Uploads require a logged-in account with the `artist` role.
 
-## Environment Variables
+## Build and validation
 
-| Variable | Description |
-| --- | --- |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret used to sign and verify JWT tokens |
+Build the frontend:
+
+```bash
+cd frontend
+npm run build
+```
+
+Run frontend linting:
+
+```bash
+cd frontend
+npm run lint
+```
 
 ## Notes
 
+- The backend accepts CORS requests from `http://localhost:5173` and permits credentials.
+- The backend listens on port `3000`; the frontend currently uses that URL directly.
 - Usernames and email addresses must be unique.
-- Passwords are hashed before being stored.
-- JWTs contain the user's MongoDB ID and role.
-- Keep `JWT_SECRET` private and use a strong value in production.
+- Music is uploaded to the `yt-spotify/music` ImageKit folder.
