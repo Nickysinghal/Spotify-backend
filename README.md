@@ -33,6 +33,7 @@ BackendSpotify/
     ├── vite.config.js
     └── src/
         ├── App.jsx
+        ├── index.css
         └── pages/
 ```
 
@@ -106,7 +107,14 @@ The Vite development server runs at `http://localhost:5173`.
 | `/` | Welcome page |
 | `/register` | User or artist registration |
 | `/login` | Login |
+| `/getMusics` | Music feed and album search |
+| `/getAllAlbum` | Album list |
+| `/getAlbum/:albumId` | Album details and its music |
+| `/artistTools` | Artist upload options |
 | `/uploadMusic` | Artist music upload form |
+| `/uploadAlbum` | Artist album creation form |
+
+After login, users are sent to the music feed and artists to the artist tools page. Shared responsive styles for page content, forms, buttons, and audio players are defined in `frontend/src/index.css`.
 
 ## API endpoints
 
