@@ -51,7 +51,7 @@ async function createAlbum(req, res) {
 async function getAllMusics(req, res) {
   const musics = await musicModel
   .find()
-  .limit(2) //2 music hi aayegay sare ayegay toh Ram bhar jayegi
+  .limit(20) //2 music hi aayegay sare ayegay toh Ram bhar jayegi
   .populate("artist", "username email");
 
   res.status(200).json({

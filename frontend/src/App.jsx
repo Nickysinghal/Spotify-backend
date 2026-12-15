@@ -2,15 +2,22 @@ import {BrowserRouter as Router, Routes, Route} from 'react-router-dom'
 import Login from './pages/login'
 import Register from './pages/register'
 import UploadMusic from './pages/uploadMusic'
+import UploadAlbum from './pages/uploadAlbum'
+import GetMusics from './pages/getMusics'
+import GetAllAlbum from './pages/getAllAlbum'
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path='/' element={<h1>Welcome to the Music Upload App</h1>} />
+        
         <Route path='/register' element={<Register />} />
         <Route path='/login' element={<Login />} />
         <Route path='/uploadMusic' element={<UploadMusic />} />
+        <Route path='/uploadAlbum' element={<UploadAlbum />} />
+        <Route path='/' element={<GetMusics />} />
+        <Route path='/getAllAlbum' element={<GetAllAlbum />} />
+        <Route path='*' element={<h1>404 Not Found</h1>} />
       </Routes>
     </Router>
   )
