@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-
+import {useNavigate} from 'react-router-dom';
 const GetMusics = () => {
+  const navigate = useNavigate();
   const [allMusics, setAllMusics] = useState([]);
 
   useEffect(() => {
@@ -33,6 +34,19 @@ const GetMusics = () => {
       ) : (
         <p>No musics found.</p>
       )}
+
+      <button onClick={() => navigate('/getAllAlbum')}>See All Albums</button>
+      <h3>Search for album</h3>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const albumId = formData.get('albumId');
+        navigate(`/getAlbum/${albumId}`);
+      }}>
+        <label htmlFor="albumId">Album ID:</label>
+        <input type="text" name="albumId" id="albumId" placeholder="Enter Album ID" />
+        <button type="submit">Search</button>
+      </form>
     </section>
   );
 };

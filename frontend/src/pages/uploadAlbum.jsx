@@ -1,5 +1,7 @@
 import axios from 'axios';
+import {useNavigate} from 'react-router-dom';
 const UploadAlbum = () => {
+    const navigate = useNavigate();
     const handleSubmit = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);    
@@ -25,7 +27,7 @@ const UploadAlbum = () => {
             <input type="text" placeholder="Album Title" name="title"></input>
             <label>Musics</label>
             <input type="text" placeholder="Music IDs (comma separated)" name="musics"></input>
-            <button type="submit">Upload Album</button>
+            <button type="submit" onClick={() => navigate('/artistTools')}>Upload Album</button>
         </form>
         </section>
     )

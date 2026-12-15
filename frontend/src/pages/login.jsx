@@ -13,7 +13,12 @@ const Login = () => {
       .then(response => {
         console.log(response.data);
         // Redirect to home page or show success message
-        navigate('/uploadMusic')
+        if(response.data.user.role === 'user'){
+        navigate('/getMusics')
+        }else{
+          navigate('/artistTools')
+        }
+
       }).catch(error => {
         console.error('Error:', error);
       });
@@ -28,7 +33,7 @@ const Login = () => {
       <label>Password</label>
       <input type="password" placeholder="Password" name="password"></input>
       <button type="submit">Login</button>
-      <p>Don't have an account? <a href="/register">Register</a></p>
+      <p>Don't have an account? <button onClick={() => navigate('/register')}>Register</button></p>
     </form>
     </section >
   )

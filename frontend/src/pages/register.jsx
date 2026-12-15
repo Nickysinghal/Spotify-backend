@@ -41,7 +41,7 @@ const Register = () => {
         </select>
         <button type="submit">Register</button>
         </form>
-        <p>Already have an account? <a href="/login">Login</a></p>
+        <p>Already have an account? <button onClick={() => navigate('/login')}>Login</button></p>
         </>
     )
        
